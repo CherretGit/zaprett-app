@@ -16,7 +16,6 @@ unsafe extern "C" {
     static mut optind: i32;
     static mut optreset: i32;
     fn main(argc: c_int, argv: *const *const c_char) -> c_int;
-    fn clear_params();
 }
 
 fn init_logger() {
@@ -50,7 +49,6 @@ pub unsafe extern "system" fn Java_com_cherret_zaprett_byedpi_NativeBridge_jniSt
     unsafe {
         optind = 1;
         optreset = 1;
-        clear_params();
     }
     PROXY_RUNNING.store(true, Ordering::SeqCst);
     let ret = unsafe { main(argc as i32, argv.as_ptr()) };

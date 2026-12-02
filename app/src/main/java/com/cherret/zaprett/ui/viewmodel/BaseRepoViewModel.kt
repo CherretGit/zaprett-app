@@ -30,6 +30,7 @@ import com.cherret.zaprett.utils.getServiceType
 import com.cherret.zaprett.utils.getZaprettPath
 import com.cherret.zaprett.utils.isDependencyInstalled
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.catch
@@ -75,6 +76,7 @@ abstract class BaseRepoViewModel(application: Application) : AndroidViewModel(ap
         encodeDefaults = true
     }
 
+    @OptIn(ExperimentalCoroutinesApi::class)
     fun refresh() {
         viewModelScope.launch {
             val serviceType = getServiceType(sharedPreferences)
