@@ -1,23 +1,26 @@
 plugins {
     alias(libs.plugins.android.application)
-    alias(libs.plugins.kotlin.android)
     alias(libs.plugins.kotlin.compose)
-    id("com.google.gms.google-services")
-    id("com.google.firebase.crashlytics")
-    kotlin("plugin.serialization") version "2.1.20"
-    id("org.mozilla.rust-android-gradle.rust-android") version "0.9.6"
+    alias(libs.plugins.kotlin.serialization)
+    alias(libs.plugins.google.services)
+    alias(libs.plugins.firebase.crashlytics)
+    alias(libs.plugins.rust.android)
 }
 
 android {
     namespace = "com.cherret.zaprett"
-    compileSdk = 36
+    compileSdk {
+        version = release(37) {
+            minorApiLevel = 1
+        }
+    }
 
     defaultConfig {
         applicationId = "com.cherret.zaprett"
         minSdk = 28
         targetSdk = 35
-        versionCode = 30
-        versionName = "3.2"
+        versionCode = 31
+        versionName = "3.3"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         ndk {
@@ -46,11 +49,8 @@ android {
         }
     }
     compileOptions {
-        sourceCompatibility = JavaVersion.VERSION_11
-        targetCompatibility = JavaVersion.VERSION_11
-    }
-    kotlinOptions {
-        jvmTarget = "11"
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
     }
     buildFeatures {
         compose = true
@@ -81,8 +81,6 @@ tasks.named("clean") {
 
 dependencies {
     implementation(libs.compose.material3)
-    implementation(libs.compose.material3.window.size)
-    implementation(libs.compose.material3.adaptive.nav)
     implementation(libs.navigation.compose)
     implementation(libs.compose.icons)
     implementation(libs.libsu.core)
@@ -92,7 +90,6 @@ dependencies {
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.analytics)
     implementation(libs.firebase.crashlytics)
-    implementation(libs.fragment.compose)
     implementation(libs.coil.compose)
     implementation(libs.compose.markdown)
     implementation(libs.androidx.core.ktx)
@@ -102,7 +99,6 @@ dependencies {
     implementation(libs.androidx.ui)
     implementation(libs.androidx.ui.graphics)
     implementation(libs.androidx.ui.tooling.preview)
-    implementation(libs.androidx.material3)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.junit)
     androidTestImplementation(libs.androidx.espresso.core)

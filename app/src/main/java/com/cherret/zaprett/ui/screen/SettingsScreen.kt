@@ -1,10 +1,8 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 package com.cherret.zaprett.ui.screen
 
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
-import android.graphics.drawable.Drawable
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -33,14 +31,12 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
@@ -63,7 +59,6 @@ import androidx.compose.ui.text.font.Font
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
@@ -71,13 +66,13 @@ import androidx.core.content.edit
 import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavController
-import coil3.compose.AsyncImage
 import com.cherret.zaprett.BuildConfig
 import com.cherret.zaprett.R
 import com.cherret.zaprett.data.AppListType
 import com.cherret.zaprett.data.DropdownItem
 import com.cherret.zaprett.data.ServiceType
 import com.cherret.zaprett.data.Setting
+import com.cherret.zaprett.ui.component.AppItem
 import com.cherret.zaprett.ui.component.InfoDialog
 import com.cherret.zaprett.ui.component.SettingDropDown
 import com.cherret.zaprett.ui.component.SettingsActionItem
@@ -88,7 +83,6 @@ import com.cherret.zaprett.ui.viewmodel.SettingsViewModel
 import com.cherret.zaprett.utils.getAppsListMode
 import com.cherret.zaprett.utils.setAppsListMode
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun SettingsScreen(navController: NavController, viewModel : SettingsViewModel = viewModel()) {
     val context = LocalContext.current
@@ -346,8 +340,7 @@ fun SettingsScreen(navController: NavController, viewModel : SettingsViewModel =
             onDismissRequest = {
                 showAppsListsSheet.value = false
             },
-            prefs = sharedPreferences,
-            context
+            prefs = sharedPreferences
         )
     }
 
@@ -433,8 +426,7 @@ fun SettingsScreen(navController: NavController, viewModel : SettingsViewModel =
 @Composable
 private fun ListBottomSheet(
     onDismissRequest: () -> Unit,
-    prefs : SharedPreferences,
-    context: Context
+    prefs : SharedPreferences
 ){
     val selectedOption = remember { mutableStateOf(getAppsListMode(prefs)) }
     ModalBottomSheet(
@@ -452,7 +444,7 @@ private fun ListBottomSheet(
                     .fillMaxWidth()
                     .padding(8.dp)
                     .selectable(
-                        selected = selectedOption.value=="none",
+                        selected = selectedOption.value == "none",
                         onClick = {
                             setAppsListMode(prefs, "none")
                             selectedOption.value = "none"
@@ -462,7 +454,7 @@ private fun ListBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = selectedOption.value.equals("none"),
+                    selected = selectedOption.value == "none",
                     onClick = null
                 )
                 Text(stringResource(R.string.radio_disabed), modifier = Modifier.padding(start = 8.dp))
@@ -472,7 +464,7 @@ private fun ListBottomSheet(
                     .fillMaxWidth()
                     .padding(8.dp)
                     .selectable(
-                        selected = selectedOption.value=="whitelist",
+                        selected = selectedOption.value == "whitelist",
                         onClick = {
                             setAppsListMode(prefs, "whitelist")
                             selectedOption.value = "whitelist"
@@ -482,7 +474,7 @@ private fun ListBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = selectedOption.value.equals("whitelist"),
+                    selected = selectedOption.value == "whitelist",
                     onClick = null
                 )
                 Text(stringResource(R.string.title_whitelist), modifier = Modifier.padding(start = 8.dp))
@@ -492,7 +484,7 @@ private fun ListBottomSheet(
                     .fillMaxWidth()
                     .padding(8.dp)
                     .selectable(
-                        selected = selectedOption.value=="blacklist",
+                        selected = selectedOption.value == "blacklist",
                         onClick = {
                             setAppsListMode(prefs, "blacklist")
                             selectedOption.value = "blacklist"
@@ -502,7 +494,7 @@ private fun ListBottomSheet(
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 RadioButton(
-                    selected = selectedOption.value.equals("blacklist"),
+                    selected = selectedOption.value == "blacklist",
                     onClick = null
                 )
                 Text(stringResource(R.string.title_blacklist), modifier = Modifier.padding(start = 8.dp))
@@ -690,39 +682,5 @@ private fun ChooseAppsDialog(
                 }
             }
         }
-    }
-}
-
-@Composable
-private fun AppItem(viewModel: SettingsViewModel, packageName : String, enabled : Boolean, onCheckedChange: (Boolean) -> Unit) {
-    var bitmap by remember { mutableStateOf<Drawable?>(null) }
-    LaunchedEffect(packageName) {
-        bitmap = viewModel.getAppIconBitmap(packageName)
-    }
-    Row (
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .padding(horizontal = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        AsyncImage(
-            model = bitmap,
-            contentDescription = null,
-            modifier = Modifier
-                .padding(4.dp)
-        )
-        Text(
-            text = viewModel.getApplicationName(packageName) ?: "unknown",
-            modifier = Modifier
-                .weight(1f),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            fontSize = 18.sp
-        )
-        Switch(
-                checked = enabled,
-                onCheckedChange = onCheckedChange
-        )
     }
 }

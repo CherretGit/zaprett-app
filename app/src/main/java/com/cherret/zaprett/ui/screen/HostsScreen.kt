@@ -1,4 +1,3 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
 package com.cherret.zaprett.ui.screen
 
 import android.content.ClipData
@@ -27,8 +26,6 @@ import androidx.compose.material.icons.filled.UploadFile
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Scaffold
@@ -70,7 +67,6 @@ import com.cherret.zaprett.utils.getHostListMode
 import com.cherret.zaprett.utils.getManifestsPath
 import com.cherret.zaprett.utils.getZaprettPath
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun HostsScreen(navController: NavController, viewModel: HostsViewModel = viewModel()) {
     val context = LocalContext.current
@@ -230,38 +226,54 @@ fun HostsScreen(navController: NavController, viewModel: HostsViewModel = viewMo
 }
 
 @Composable
-private fun FloatingMenu(navController: NavController, launcher: ActivityResultLauncher<Array<String>>) {
+private fun FloatingMenu(
+    navController: NavController,
+    launcher: ActivityResultLauncher<Array<String>>
+) {
     var expanded by remember { mutableStateOf(false) }
-    FloatingActionButton(
-        modifier = Modifier.size(80.dp),
-        onClick = { expanded = !expanded }
-    ) {
-        Icon(Icons.Default.Add, contentDescription = stringResource(R.string.btn_add_host))
-    }
-    DropdownMenu(
-        expanded = expanded,
-        onDismissRequest = { expanded = false }
-    ) {
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.btn_download_host)) },
-            onClick = {
-                expanded = false
-                navController.navigate("repo?source=hosts") { launchSingleTop = true }
-            },
-            leadingIcon = {
-                Icon(Icons.Default.Download, contentDescription = stringResource(R.string.btn_download_host))
-            }
-        )
-        DropdownMenuItem(
-            text = { Text(stringResource(R.string.btn_add_host)) },
-            onClick = {
-                expanded = false
-                addHost(launcher)
-            },
-            leadingIcon = {
-                Icon(Icons.Default.UploadFile, contentDescription = stringResource(R.string.btn_add_host))
-            }
-        )
+    Box {
+        FloatingActionButton(
+            modifier = Modifier.size(80.dp),
+            onClick = { expanded = !expanded }
+        ) {
+            Icon(
+                Icons.Default.Add,
+                contentDescription = stringResource(R.string.btn_add_host)
+            )
+        }
+        DropdownMenu(
+            expanded = expanded,
+            onDismissRequest = { expanded = false }
+        ) {
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.btn_download_host)) },
+                onClick = {
+                    expanded = false
+                    navController.navigate("repo?source=hosts") {
+                        launchSingleTop = true
+                    }
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.Download,
+                        contentDescription = stringResource(R.string.btn_download_host)
+                    )
+                }
+            )
+            DropdownMenuItem(
+                text = { Text(stringResource(R.string.btn_add_host)) },
+                onClick = {
+                    expanded = false
+                    addHost(launcher)
+                },
+                leadingIcon = {
+                    Icon(
+                        Icons.Default.UploadFile,
+                        contentDescription = stringResource(R.string.btn_add_host)
+                    )
+                }
+            )
+        }
     }
 }
 
