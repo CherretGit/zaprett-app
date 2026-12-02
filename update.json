@@ -1,6 +1,6 @@
 {
-	"version": "3.2",
-	"versionCode": 30,
-	"downloadUrl": "https://github.com/CherretGit/zaprett-app/releases/download/3.2.0/app-release.apk",
+	"version": "3.3",
+	"versionCode": 31,
+	"downloadUrl": "https://github.com/CherretGit/zaprett-app/releases/download/3.3.0/app-release.apk",
 	"changelogUrl": "https://raw.githubusercontent.com/CherretGit/zaprett-app/refs/heads/main/changelog.md"
 }
