@@ -4,79 +4,90 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: 'Tag for the release'
+        description: Tag for the release
         required: true
         type: string
       release_name:
-        description: 'Release Name'
+        description: Release Name
         required: true
         type: string
       release_notes:
-        description: 'Release Description'
+        description: Release Description
         required: true
         type: string
 
 jobs:
   build:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
+
     steps:
-    - uses: actions/checkout@v4
-    - name: Set up JDK
-      uses: actions/setup-java@v4
-      with:
-        java-version: '21'
-        distribution: 'temurin'
-        cache: gradle
+      - uses: actions/checkout@v7
+        with:
+          submodules: recursive
+          persist-credentials: false
 
-    - name: Setup Git submodules
-      run: git submodule update --init --recursive
+      - name: Set up JDK
+        uses: actions/setup-java@v6
+        with:
+          java-version: '21'
+          distribution: temurin
+          cache: gradle
 
-    - name: Grant execute permission for gradlew
-      run: chmod +x gradlew
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
 
-    - name: Set up Android SDK
-      uses: android-actions/setup-android@v2
+      - name: Install NDK and CMake
+        run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
 
-    - name: Setup NDK
-      run: sdkmanager "ndk;27.0.12077973" "cmake;3.22.1"
-        
-    - name: Install toolchain
-      run: |
-        rustup default stable
-        rustup update stable
-        cargo install cargo-ndk
-        rustup target add armv7-linux-androideabi
-        rustup target add aarch64-linux-android
-        rustup target add i686-linux-android
-        rustup target add x86_64-linux-android
+      - name: Install Rust toolchain
+        run: |
+          rustup default stable
+          rustup update stable
+          rustup target add \
+            armv7-linux-androideabi \
+            aarch64-linux-android \
+            i686-linux-android \
+            x86_64-linux-android
+          cargo install cargo-ndk --locked
 
-    - name: Build APK
-      run: ./gradlew assembleRelease
+      - name: Build APK
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease
 
-    - name: Decode Keystore
-      run: |
-        echo "${{ secrets.KEYSTORE }}" | base64 --decode > keystore.jks
+      - name: Sign and verify APK
+        shell: bash
+        env:
+          KEYSTORE: ${{ secrets.KEYSTORE }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          apksigner="$(find "$ANDROID_HOME/build-tools" -mindepth 2 -maxdepth 2 -name apksigner -type f -executable | sort -V | tail -n 1)"
+          if [[ -z "$apksigner" ]]; then
+            echo "apksigner was not found in Android SDK Build Tools" >&2
+            exit 1
+          fi
 
-    - name: Sign the APK
-      run: |
-        $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner sign \
-          --ks keystore.jks \
-          --ks-pass "pass:${{ secrets.KEY_STORE_PASSWORD }}" \
-          --key-pass "pass:${{ secrets.KEY_PASSWORD }}" \
-          --out app/build/outputs/apk/release/app-release.apk \
-          app/build/outputs/apk/release/app-release-unsigned.apk
+          keystore="$(mktemp "$RUNNER_TEMP/keystore.XXXXXX")"
+          trap 'rm -f -- "$keystore"' EXIT
+          printf '%s' "$KEYSTORE" | base64 --decode > "$keystore"
 
-    - name: Verify APK signature
-      run: |
-        $ANDROID_HOME/build-tools/$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)/apksigner verify \
-          app/build/outputs/apk/release/app-release.apk
-    - name: Create GitHub Release
-      uses: softprops/action-gh-release@v1
-      env:
-        GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      with:
-        tag_name: ${{ github.event.inputs.tag }}
-        name: ${{ github.event.inputs.release_name }}
-        body: ${{ github.event.inputs.release_notes }}
-        files: |
-          app/build/outputs/apk/release/app-release.apk
+          "$apksigner" sign \
+            --ks "$keystore" \
+            --ks-pass env:KEY_STORE_PASSWORD \
+            --key-pass env:KEY_PASSWORD \
+            --out app/build/outputs/apk/release/app-release.apk \
+            app/build/outputs/apk/release/app-release-unsigned.apk
+
+          "$apksigner" verify app/build/outputs/apk/release/app-release.apk
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: ${{ inputs.tag }}
+          name: ${{ inputs.release_name }}
+          body: ${{ inputs.release_notes }}
+          files: app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
